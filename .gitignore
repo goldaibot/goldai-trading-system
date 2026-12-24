@@ -23,6 +23,7 @@ credentials.json
 data/private/
 account_data/
 trading_logs/
+runs/
 *.log
 *.sqlite
 *.db

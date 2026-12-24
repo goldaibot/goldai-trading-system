@@ -16,6 +16,14 @@ python -m pytest
 
 On macOS or Linux, activate with `source .venv/bin/activate`. The core uses the Python standard library. Without installing development tools, run `python -m unittest discover -s tests` after installing the package with `python -m pip install -e .`.
 
+## Research agent
+
+Run `python -m goldai.cli agent` to start a bounded, historical strategy-selection
+loop on synthetic data. It trains a logistic model, compares candidates on
+validation data, and tests the selected strategy on unseen windows. Reports
+are saved under `runs/`. See [agent instructions](docs/research-agent.md).
+The agent has no broker connection or live-order capability.
+
 ## Research with your data
 
 ```bash

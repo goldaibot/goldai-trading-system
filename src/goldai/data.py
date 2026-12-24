@@ -33,16 +33,20 @@ def validate_bars(bars):
 def read_csv(path):
     """Read time,open,high,low,close columns; time is ISO 8601 with offset."""
     with open(path, newline="", encoding="utf-8-sig") as stream:
-        reader = csv.DictReader(stream)
-        if not set(("time", "open", "high", "low", "close")).issubset(reader.fieldnames or []):
-            raise ValueError("CSV requires time,open,high,low,close columns")
-        bars = []
-        for row in reader:
-            try:
-                bars.append(Bar(datetime.fromisoformat(row["time"].replace("Z", "+00:00")),
-                                *(float(row[k]) for k in ("open", "high", "low", "close"))))
-            except (ValueError, TypeError, KeyError) as exc:
-                raise ValueError(f"Invalid CSV row {reader.line_num}: {exc}") from exc
+        return parse_csv(stream)
+
+
+def parse_csv(stream):
+    reader = csv.DictReader(stream)
+    if not set(("time", "open", "high", "low", "close")).issubset(reader.fieldnames or []):
+        raise ValueError("CSV requires time,open,high,low,close columns")
+    bars = []
+    for row in reader:
+        try:
+            bars.append(Bar(datetime.fromisoformat(row["time"].replace("Z", "+00:00")),
+                            *(float(row[k]) for k in ("open", "high", "low", "close"))))
+        except (ValueError, TypeError, KeyError, AttributeError) as exc:
+            raise ValueError(f"Invalid CSV row {reader.line_num}: {exc}") from exc
     return validate_bars(bars)
 
 
