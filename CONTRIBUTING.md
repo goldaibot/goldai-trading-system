@@ -19,3 +19,4 @@ python -m pytest
 Please keep changes focused, explain assumptions, and avoid committing credentials, private trading data, or broker-specific secrets.
 
 By submitting a contribution, you agree that it may be distributed under this repository's MIT licence.
+

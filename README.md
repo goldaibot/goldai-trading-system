@@ -1,67 +1,57 @@
 # GoldAI Trading System
 
-An open-source framework for systematic trading research, strategy evaluation, risk management, and MetaTrader 5 integration.
-
-## Project status
-
-**Early development — research and backtesting only.** This project does not promise returns and is not intended for unattended live trading.
-
-## Goals
-
-- Reproducible market-data analysis
-- Transparent technical indicators and signal examples
-- Risk sizing and portfolio safeguards
-- Historical backtesting with explicit assumptions
-- Optional MetaTrader 5 integration in a later milestone
-- Tests, documentation, and security-first configuration
+A research-only Python framework for evaluating simple long-only gold trading signals. It includes deterministic synthetic data, CSV ingestion, moving averages, risk sizing and a bar-by-bar simulator. It does not connect to a broker or place orders.
 
 ## Quick start
 
 Requires Python 3.10 or newer.
 
-```bash
+```powershell
 python -m venv .venv
-# Windows PowerShell:
 .\.venv\Scripts\Activate.ps1
-# macOS/Linux:
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m goldai.cli --help
-```
-
-Run the included example on synthetic data:
-
-```bash
+python -m pip install -e ".[dev]"
 python -m goldai.cli demo
-```
-
-Run tests:
-
-```bash
 python -m pytest
 ```
 
-## Architecture
+On macOS or Linux, activate with `source .venv/bin/activate`. The core uses the Python standard library. Without installing development tools, run `python -m unittest discover -s tests` after installing the package with `python -m pip install -e .`.
 
-- `src/goldai/indicators.py`: transparent indicator calculations
-- `src/goldai/signals.py`: illustrative signal rules
-- `src/goldai/risk.py`: position sizing and risk limits
-- `src/goldai/backtest.py`: simple bar-by-bar simulation
-- `src/goldai/data.py`: synthetic example data
-- `src/goldai/cli.py`: command-line demo
+## Research with your data
 
-## Safety and limitations
+```bash
+python -m goldai.cli backtest prices.csv --fast 10 --slow 30 --equity 10000 --risk 0.01 --stop 0.02 --fee 0.0002
+python -m goldai.cli demo --help
+```
 
-The example strategy is educational, not a recommendation or a profitable strategy. The backtester uses simplified assumptions and does not model all real-world execution effects such as spread changes, slippage, swaps, latency, liquidity, partial fills, or broker-specific rules. Always validate data quality and use out-of-sample testing.
+CSV requires `time,open,high,low,close` columns. Timestamps must be ISO 8601 with a timezone and strictly increasing. Prices must be positive and finite, with valid OHLC ranges. For example
 
-No broker credentials, account identifiers, API keys, or private datasets should be committed. Keep secrets outside the repository and use environment variables or a secrets manager.
+```csv
+time,open,high,low,close
+2024-01-01T00:00:00Z,2000,2005,1998,2003
+2024-01-01T01:00:00Z,2003,2008,2001,2006
+```
 
-Live order placement is intentionally not included in this initial release. Any future execution adapter must default to disabled, require explicit opt-in, enforce hard risk limits, and be tested on a demo account first.
+Use enough bars for the slow moving average. The CLI prints a JSON summary. Fees and risk parameters are fractions, so 0.01 means 1%.
 
-## Contributing
+## Simulation assumptions
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Bug reports, tests, documentation, and carefully scoped improvements are welcome.
+- The strategy holds a long position when the fast simple moving average exceeds the slow average. Signals use closing prices and execute at the next bar's open.
+- Position size is capped by the risk budget and available cash, with an optional exposure cap. Fractional units are allowed. A fixed stop is measured from the entry price.
+- Stops fill at the stop price when the bar crosses it, or at the open if the market gaps below it. Entry and exit each incur the configured proportional fee. Open positions are closed at the final close.
+- Drawdown uses end-of-bar marked equity. The model omits spread, slippage, financing, contract sizes, taxes, margin, liquidity and intrabar price paths. Real losses can exceed the risk budget.
 
-## License
+## Structure
 
-MIT — see [LICENSE](LICENSE).
+- `src/goldai/data.py` validates bars and reads CSV.
+- `src/goldai/indicators.py` and `signals.py` calculate indicators and signals.
+- `src/goldai/risk.py` sizes positions.
+- `src/goldai/backtest.py` simulates trades and tracks equity.
+- `src/goldai/cli.py` exposes the command line.
+- `tests/` contains automated regression tests.
+
+## Safety
+
+The example is educational and provides no investment recommendation or guarantee of returns. Validate data and test on held-out periods. Never commit credentials or private trading data. MetaTrader 5 integration and live execution are future milestones and are not implemented. Any execution adapter should default to disabled and be tested on a demo account with hard risk limits.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [LICENSE](LICENSE).
+
