@@ -55,3 +55,18 @@ The example is educational and provides no investment recommendation or guarante
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [LICENSE](LICENSE).
 
+
+## AI research and MetaTrader data export
+
+Run `python -m goldai.cli demo --evaluate-model` or add `--evaluate-model`
+to a CSV backtest to report a chronological holdout evaluation of a small logistic
+model. The model predicts next-close direction using trailing returns and volatility.
+Its accuracy is compared with the proportion of upward moves. Model predictions
+are currently separate from the moving-average trading strategy.
+
+For MetaTrader 5, copy `mql5/GoldAI_Export.mq5` into the terminal's
+`MQL5/Scripts` folder and compile it in MetaEditor. Run it on the desired chart
+and set the broker's UTC offset in hours. It exports closed bars to
+`MQL5/Files/GoldAI_<symbol>.csv`. Correct timestamps if the broker changed its
+offset during the period. The script never submits orders. See
+[architecture](docs/architecture.md) for details.

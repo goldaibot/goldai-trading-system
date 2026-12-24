@@ -1,0 +1,8 @@
+# Reference settings for the CLI. This file is documentation only.
+fast: 10
+slow: 30
+equity: 10000
+risk: 0.01
+stop: 0.02
+exposure: 1.0
+fee: 0.0002
